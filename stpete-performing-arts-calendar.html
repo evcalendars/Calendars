@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>St. Petersburg Area Arts Calendar</title>
+<title>South Florida Area Arts Calendar</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0c0f1a;--surface:#141828;--surface2:#1c2235;--border:#2a3050;--gold:#c9a84c;--gold-light:#e8c97a;--text:#e8e4dc;--text-muted:#8891aa;--tag-bg:#1e2640;}
@@ -159,8 +159,8 @@ main{padding:1.5rem 1.5rem 3rem;max-width:100%;margin:0 auto;overflow-x:hidden;}
 </head>
 <body>
 <header>
-  <h1>St. Petersburg Area Arts Calendar</h1>
-  <p class="subtitle">19 Venues &mdash; St. Petersburg &middot; Clearwater &middot; Tampa</p>
+  <h1>South Florida Area Arts Calendar</h1>
+  <p class="subtitle">31 Venues &mdash; St. Petersburg &middot; Clearwater &middot; Tampa &middot; Orlando &middot; Miami</p>
   <p class="updated-note" id="updated-note"></p>
 </header>
 <div class="controls">
@@ -231,6 +231,10 @@ main{padding:1.5rem 1.5rem 3rem;max-width:100%;margin:0 auto;overflow-x:hidden;}
     <span class="count-badge" id="countBadge">loading...</span>
     <div class="city-divider"></div>
     <div class="city-toggles">
+      <label class="city-toggle" title="St. Petersburg, Clearwater and Tampa">
+        <input type="checkbox" id="toggleStPete" checked onchange="applyCityFilters()">
+        <span>St. Pete</span>
+      </label>
       <label class="city-toggle">
         <input type="checkbox" id="toggleMiami" checked onchange="applyCityFilters()">
         <span>Miami</span>
@@ -261,6 +265,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(el) el.textContent="Last updated: "+LAST_UPDATED;
 });
 const VENUES={
+  "Straz Center":     {color:"#5aa878",url:"https://www.strazcenter.org/calendar/"},
   "Mahaffey Theater":{color:"#c9a84c",url:"https://themahaffey.com/shows-and-events/"},
   "Palladium Theater":{color:"#4ab8c4",url:"https://mypalladium.org/event-listing/"},
   "Beach Theatre":{color:"#e07850",url:"https://www.thebeachtheatre.org/"},
@@ -2544,10 +2549,12 @@ function buildVenueDropdown(){
 // ── CITY VENUE SETS ───────────────────────────────────────
 const MIAMI_VENUES=new Set(["Adrienne Arsht Center","Kaseya Center","Hard Rock Stadium"]);
 const ORLANDO_VENUES=new Set(["Dr. Phillips Center","Kia Center"]);
+function isStPeteVenue(v){return !MIAMI_VENUES.has(v)&&!ORLANDO_VENUES.has(v);}
 
 function buildVenueDropdown(){
   const showMiami=document.getElementById('toggleMiami')?.checked??true;
   const showOrlando=document.getElementById('toggleOrlando')?.checked??true;
+  const showStPete=document.getElementById('toggleStPete')?.checked??true;
   const sel=document.getElementById('venueFilter');
   const prev=sel.value;
   while(sel.options.length>1) sel.remove(1);
@@ -2556,6 +2563,7 @@ function buildVenueDropdown(){
     .filter(key=>{
       if(!showMiami&&MIAMI_VENUES.has(key)) return false;
       if(!showOrlando&&ORLANDO_VENUES.has(key)) return false;
+      if(!showStPete&&isStPeteVenue(key)) return false;
       return true;
     })
     .forEach(key=>{
@@ -2586,9 +2594,11 @@ function getFiltered(){
   const q=(document.getElementById('searchInput').value||'').trim().toLowerCase();
   const showMiami=document.getElementById('toggleMiami').checked;
   const showOrlando=document.getElementById('toggleOrlando').checked;
+  const showStPete=document.getElementById('toggleStPete').checked;
   return EVENTS.filter(e=>{
     if(!showMiami&&MIAMI_VENUES.has(e.venue))return false;
     if(!showOrlando&&ORLANDO_VENUES.has(e.venue))return false;
+    if(!showStPete&&isStPeteVenue(e.venue))return false;
     if(!viewAllMode&&excludedTitles.has(e.title)&&c!=='__hidden__')return false;
     if(v!=='all'&&e.venue!==v)return false;
     if(c==='__checked__'){if(!isChecked(e))return false;}
