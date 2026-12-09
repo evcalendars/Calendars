@@ -152,9 +152,10 @@ main{padding:1.5rem 1.5rem 3rem;max-width:100%;margin:0 auto;overflow-x:hidden;}
 .city-divider{width:1px;height:14px;background:var(--border);}
 .uncheck-all-btn{background:none;border:1px solid var(--border);border-radius:6px;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:.3rem .65rem;cursor:pointer;transition:border-color .15s,color .15s;white-space:nowrap;}
 .uncheck-all-btn:hover{border-color:#e05050;color:#e05050;}
-.view-all-btn{background:none;border:1px solid var(--border);border-radius:6px;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:.3rem .65rem;cursor:pointer;transition:border-color .15s,color .15s,background .15s;white-space:nowrap;}
-.view-all-btn:hover{border-color:#e05c5c;color:#e05c5c;}
-.view-all-btn.active{border-color:#e05c5c;color:#e05c5c;background:rgba(224,92,92,.09);}
+.view-group{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;}
+.view-btn{background:none;border:1px solid var(--border);border-radius:6px;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:.3rem .65rem;cursor:pointer;transition:border-color .15s,color .15s,background .15s;white-space:nowrap;}
+.view-btn:hover{border-color:var(--gold);color:var(--gold);}
+.view-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.12);}
 </style>
 </head>
 <body>
@@ -182,7 +183,6 @@ main{padding:1.5rem 1.5rem 3rem;max-width:100%;margin:0 auto;overflow-x:hidden;}
     <span class="filter-label">Category</span>
     <select id="catFilter" onchange="applyFilters()">
       <option value="all">All Categories</option>
-      <option value="__checked__">⬥ Checked Items</option>
       <option value="__new__">✦ New Events</option>
       <option value="__hidden__">⊘ Hidden Items</option>
       <option value="Music">Music</option>
@@ -241,8 +241,15 @@ main{padding:1.5rem 1.5rem 3rem;max-width:100%;margin:0 auto;overflow-x:hidden;}
       </label>
     </div>
     <div class="city-divider"></div>
-    <button class="view-all-btn" id="viewAllBtn" onclick="setViewAll()">View All Events</button>
+    <div class="view-group">
+    <button class="view-btn active" data-view="all" onclick="setCheckView('all')" title="Show checked and unchecked events">View All Events</button>
+    <button class="view-btn" data-view="checked" onclick="setCheckView('checked')" title="Show only the events you have checked">View Checked Events</button>
+    <button class="view-btn" data-view="unchecked" onclick="setCheckView('unchecked')" title="Show only the events you have not checked">View Unchecked Events</button>
+    <div class="city-divider"></div>
     <button class="uncheck-all-btn" onclick="uncheckAll()" title="Clear all checked events">Uncheck All</button>
+    <div class="city-divider"></div>
+    <button class="view-btn" data-view="hidden" onclick="setCheckView('hidden')" title="Show only the events you have hidden. Click an event's ⊘ icon to bring it back.">View Hidden Items</button>
+    </div>
   </div>
 </div>
 <main>
@@ -252,7 +259,7 @@ main{padding:1.5rem 1.5rem 3rem;max-width:100%;margin:0 auto;overflow-x:hidden;}
 </main>
 <script>
 // ─── UPDATE THIS LINE WITH EACH BATCH INJECTION ───────────────────────────
-const LAST_UPDATED = "December 8, 2026 17:16:38.716 · Driver run: 9 batches applied";
+const LAST_UPDATED = "December 9, 2026 17:25:46.555 · Driver run: 1 batches applied";
 // ──────────────────────────────────────────────────────────────────────────
 // Events with an `added` field within this many days of today show a "New" badge
 const NEW_DAYS = 30;
@@ -979,8 +986,69 @@ const EVENTS=[
 {title:"Jonas Brothers: The Burning Up Tour All Over Again",date:"2026-12-05",time:"7:30 PM",venue:"Climate Pledge Arena",stage:"",desc:"Jonas Brothers bring The Burning Up Tour All Over Again to Seattle.",category:"Music",genre:"Pop",tags:[],url:"https://climatepledgearena.com/events/",added:"2026-10-30"},
 {title:"Olivia Rodrigo: The Unraveled Tour",date:"2026-12-07",time:"7:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Multi-platinum, three-time Grammy Award-winning artist Olivia Rodrigo brings The Unraveled Tour to Seattle in support of her third studio album. Special guest Devon Again. Night one of two Seattle shows.",category:"Music",genre:"Pop",tags:[],url:"https://climatepledgearena.com/events",added:"2026-10-13"},
 {title:"Olivia Rodrigo: The Unraveled Tour",date:"2026-12-08",time:"7:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Multi-platinum, three-time Grammy Award-winning artist Olivia Rodrigo brings The Unraveled Tour to Seattle in support of her third studio album. Special guest Devon Again. Night two of two Seattle shows.",category:"Music",genre:"Pop",tags:[],url:"https://climatepledgearena.com/events",added:"2026-10-13"},
-{title:"Seattle Kraken vs. Washington Capitals",date:"2026-12-10",time:"6:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"NHL regular season game.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.ticketmaster.com/seattle-kraken-tickets/artist/2763657",added:"2026-11-03"},
+{title:"Seattle Kraken vs. Washington Capitals",date:"2026-12-10",time:"6:30 PM",venue:"Climate Pledge Arena",stage:"",desc:"NHL regular season game.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.ticketmaster.com/seattle-kraken-tickets/artist/2763657",added:"2026-11-03"},
+{title:"Seattle Kraken vs. Nashville Predators",date:"2026-12-12",time:"7:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Nashville Predators in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Holiday Classic: SU v WSU and UW v Baylor",date:"2026-12-19",time:"4:30 PM",venue:"Climate Pledge Arena",stage:"",desc:"College basketball doubleheader featuring Seattle U vs. Washington State and Washington vs. Baylor.",category:"Sports",genre:"Basketball",tags:["College"],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Torrent vs. Vegas Vanguards",date:"2026-12-20",time:"4:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Torrent host the Vegas Vanguards in PWHL regular-season play. Home opener; Vegas is a 2026–27 PWHL expansion team.",category:"Sports",genre:"Hockey",tags:["PWHL"],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
 {title:"Seattle Kraken vs. San Jose Sharks",date:"2026-12-22",time:"6:40 PM",venue:"Climate Pledge Arena",stage:"",desc:"NHL regular season game between the Seattle Kraken and San Jose Sharks.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-10-30"},
+{title:"Seattle Torrent vs. Boston Fleet",date:"2026-12-23",time:"7:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Torrent host the Boston Fleet in PWHL regular-season play.",category:"Sports",genre:"Hockey",tags:["PWHL"],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Torrent vs. Minnesota Frost",date:"2026-12-27",time:"4:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Torrent host the Minnesota Frost in PWHL regular-season play. Indigenous Peoples Celebration game.",category:"Sports",genre:"Hockey",tags:["PWHL"],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Philadelphia Flyers",date:"2026-12-29",time:"6:40 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Philadelphia Flyers in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Torrent vs. New York Sirens",date:"2026-12-31",time:"2:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Torrent host the New York Sirens in PWHL regular-season play. New Year's Celebration game.",category:"Sports",genre:"Hockey",tags:["PWHL"],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. New York Islanders",date:"2027-01-02",time:"7:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the New York Islanders in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Vancouver Canucks",date:"2027-01-03",time:"5:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Vancouver Canucks in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Tampa Bay Lightning",date:"2027-01-05",time:"6:40 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Tampa Bay Lightning in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Torrent vs. Ottawa Charge",date:"2027-01-08",time:"7:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Torrent host the Ottawa Charge in PWHL regular-season play. Latine Heritage Celebration game.",category:"Sports",genre:"Hockey",tags:["PWHL"],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Torrent vs. Montréal Victoire",date:"2027-01-10",time:"5:30 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Torrent host the Montréal Victoire in PWHL regular-season play. Community Heroes Game.",category:"Sports",genre:"Hockey",tags:["PWHL"],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Florida Panthers",date:"2027-01-12",time:"6:40 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Florida Panthers in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Torrent vs. Hamilton Havoc",date:"2027-01-14",time:"7:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Torrent host the Hamilton Havoc in PWHL regular-season play. AANHPI Heritage Celebration game; Hamilton is a 2026–27 expansion team.",category:"Sports",genre:"Hockey",tags:["PWHL"],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. San Jose Sharks",date:"2027-01-16",time:"7:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the San Jose Sharks in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Columbus Blue Jackets",date:"2027-01-18",time:"TBA",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Columbus Blue Jackets in NHL regular-season action. Start time not yet confirmed.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Harlem Globetrotters: Rivalry Tour",date:"2027-01-22",time:"7:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"The Harlem Globetrotters bring their Rivalry Tour to Seattle with a new game format and a new lineup of rivals.",category:"Family",genre:"Basketball",tags:["Family"],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Gracie Abrams: The Look at My Life Tour",date:"2027-01-26",time:"8:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Grammy-nominated singer-songwriter Gracie Abrams, with Del Water Gap. One of three Seattle nights (Jan 26, 27, 29).",category:"Music",genre:"Pop",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Gracie Abrams: The Look at My Life Tour",date:"2027-01-27",time:"8:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Grammy-nominated singer-songwriter Gracie Abrams, with Del Water Gap. One of three Seattle nights (Jan 26, 27, 29).",category:"Music",genre:"Pop",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Gracie Abrams: The Look at My Life Tour",date:"2027-01-29",time:"8:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Grammy-nominated singer-songwriter Gracie Abrams, with Del Water Gap. One of three Seattle nights (Jan 26, 27, 29).",category:"Music",genre:"Pop",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. New Jersey Devils",date:"2027-01-31",time:"1:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the New Jersey Devils in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"WWE Monday Night RAW",date:"2027-02-01",time:"4:30 PM",venue:"Climate Pledge Arena",stage:"",desc:"WWE's weekly Monday Night RAW broadcast returns to Climate Pledge Arena with a card of top WWE stars.",category:"Sports",genre:"Wrestling",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Montréal Canadiens",date:"2027-02-03",time:"6:40 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Montréal Canadiens in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Torrent vs. Vancouver Goldeneyes",date:"2027-02-04",time:"7:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Torrent host the Vancouver Goldeneyes in PWHL regular-season play. Black History Celebration game.",category:"Sports",genre:"Hockey",tags:["PWHL"],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Don Omar: The Last King World Tour",date:"2027-02-07",time:"8:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Reggaeton figure Don Omar brings The Last King World Tour to Seattle.",category:"Music",genre:"Reggaeton",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Torrent vs. Detroit Clutch",date:"2027-02-13",time:"12:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Torrent host the Detroit Clutch in PWHL regular-season play. Kids & Youth Hockey Day; Detroit is a 2026–27 expansion team.",category:"Sports",genre:"Hockey",tags:["PWHL"],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. St. Louis Blues",date:"2027-02-13",time:"7:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the St. Louis Blues in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Pittsburgh Penguins",date:"2027-02-15",time:"1:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Pittsburgh Penguins in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Ottawa Senators",date:"2027-02-17",time:"6:40 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Ottawa Senators in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Boston Bruins",date:"2027-02-22",time:"6:40 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Boston Bruins in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Winnipeg Jets",date:"2027-02-27",time:"4:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Winnipeg Jets in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Torrent vs. Vegas Vanguards",date:"2027-02-28",time:"4:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Torrent host the Vegas Vanguards in PWHL regular-season play. Alex Carpenter bobblehead giveaway.",category:"Sports",genre:"Hockey",tags:["PWHL"],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. LA Kings",date:"2027-03-11",time:"TBA",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the LA Kings in NHL regular-season action. Start time not yet confirmed.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Edmonton Oilers",date:"2027-03-13",time:"TBA",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Edmonton Oilers in NHL regular-season action. Start time not yet confirmed.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. St. Louis Blues",date:"2027-03-15",time:"TBA",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the St. Louis Blues in NHL regular-season action. Start time not yet confirmed.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Colorado Avalanche",date:"2027-03-19",time:"TBA",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Colorado Avalanche in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. LA Kings",date:"2027-03-21",time:"5:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the LA Kings in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Dancing with the Stars: Live!",date:"2027-03-22",time:"7:30 PM",venue:"Climate Pledge Arena",stage:"",desc:"Touring live stage show featuring pros and stars from the TV dance competition.",category:"Theatre & Dance",genre:"Dance",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Vegas Golden Knights",date:"2027-03-23",time:"6:40 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Vegas Golden Knights in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Greta Van Fleet: Into the Beginning Tour",date:"2027-03-24",time:"7:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Rock band Greta Van Fleet with The Kooks and Sana Sana Musica.",category:"Music",genre:"Rock",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Anaheim Ducks",date:"2027-03-25",time:"6:40 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Anaheim Ducks in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Staind: Break the Cycle 25th Anniversary Tour",date:"2027-03-27",time:"6:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Staind celebrate 25 years of Break the Cycle, with Seether, Hoobastank and Hinder.",category:"Music",genre:"Rock",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Utah Mammoth",date:"2027-03-30",time:"6:40 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Utah Mammoth in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Torrent vs. Toronto Sceptres",date:"2027-03-31",time:"7:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Torrent host the Toronto Sceptres in PWHL regular-season play. Women in Sports Night.",category:"Sports",genre:"Hockey",tags:["PWHL"],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Riley Green: That's Just Me Tour",date:"2027-04-02",time:"7:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Country singer Riley Green with Muscadine Bloodline, Jake Worthington and Hannah McFarland.",category:"Music",genre:"Country",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Kraken vs. Winnipeg Jets",date:"2027-04-03",time:"4:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Kraken host the Winnipeg Jets in NHL regular-season action. Part of the 2026–27 home schedule.",category:"Sports",genre:"Hockey",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Feid",date:"2027-04-04",time:"TBA",venue:"Climate Pledge Arena",stage:"",desc:"Colombian reggaeton artist Feid at Climate Pledge Arena. Start time and tour name not confirmed in available sources.",category:"Music",genre:"Reggaeton",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Torrent vs. Vancouver Goldeneyes",date:"2027-04-06",time:"6:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Torrent host the Vancouver Goldeneyes in PWHL regular-season play. Pride Celebration game.",category:"Sports",genre:"Hockey",tags:["PWHL"],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Hans Zimmer",date:"2027-04-09",time:"7:30 PM",venue:"Climate Pledge Arena",stage:"",desc:"Film composer Hans Zimmer performs a live concert of his scores.",category:"Music",genre:"Film Score",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Nickelback: Everything Under the Sun Tour",date:"2027-04-10",time:"6:30 PM",venue:"Climate Pledge Arena",stage:"",desc:"Rock band Nickelback with Don Broco.",category:"Music",genre:"Rock",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Seattle Torrent vs. San Jose Sea Lions",date:"2027-04-17",time:"TBA",venue:"Climate Pledge Arena",stage:"",desc:"Seattle Torrent host the San Jose Sea Lions in PWHL regular-season play. Fan Appreciation Game; start time not yet confirmed.",category:"Sports",genre:"Hockey",tags:["PWHL"],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Queens of the Stone Age",date:"2027-05-07",time:"6:30 PM",venue:"Climate Pledge Arena",stage:"",desc:"Queens of the Stone Age with Pixies and Wheelchair Sports Camp.",category:"Music",genre:"Rock",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Def Leppard",date:"2027-05-09",time:"TBA",venue:"Climate Pledge Arena",stage:"",desc:"Def Leppard with Goo Goo Dolls and The Struts. Start time not confirmed.",category:"Music",genre:"Rock",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Jhené Aiko",date:"2027-05-13",time:"7:30 PM",venue:"Climate Pledge Arena",stage:"",desc:"R&B singer Jhené Aiko at Climate Pledge Arena.",category:"Music",genre:"R&B",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Calvin Harris",date:"2027-05-14",time:"8:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"DJ and producer Calvin Harris on his North America 2027 tour; two Seattle nights (May 14 and 15).",category:"Music",genre:"EDM",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Calvin Harris",date:"2027-05-15",time:"8:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"DJ and producer Calvin Harris on his North America 2027 tour; two Seattle nights (May 14 and 15).",category:"Music",genre:"EDM",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Niall Horan: Dinner Party: Live on Tour",date:"2027-05-27",time:"7:30 PM",venue:"Climate Pledge Arena",stage:"",desc:"Singer-songwriter Niall Horan on his Dinner Party: Live on Tour.",category:"Music",genre:"Pop",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"A Perfect Circle with The Cult",date:"2027-05-30",time:"7:30 PM",venue:"Climate Pledge Arena",stage:"",desc:"Alternative rock band A Perfect Circle headlines with special guest The Cult.",category:"Music",genre:"Rock",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Lizzy McAlpine: The Over Country Tour",date:"2027-07-17",time:"7:00 PM",venue:"Climate Pledge Arena",stage:"",desc:"Singer-songwriter Lizzy McAlpine with Searows and Post Animal.",category:"Music",genre:"Indie Folk",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Leon Bridges Presents: The Happiness Anytime Tour",date:"2027-08-13",time:"7:30 PM",venue:"Climate Pledge Arena",stage:"",desc:"Soul and R&B singer Leon Bridges with Kokoroko.",category:"Music",genre:"R&B",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
+{title:"Kings of Leon",date:"2027-09-15",time:"7:30 PM",venue:"Climate Pledge Arena",stage:"",desc:"Rock band Kings of Leon with Dexter and The Moonrocks.",category:"Music",genre:"Rock",tags:[],url:"https://www.climatepledgearena.com/events",added:"2026-12-09"},
 
 // -- T-MOBILE PARK --
 {title:"Mariners vs. Cleveland Guardians — Home Opener",date:"2026-03-26",time:"7:20 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners 2026 Opening Day — first home game of the season. 2025 AL West Champions banner unveiled.",category:"Sports",genre:"MLB",tags:["Home Opener"],url:"https://www.mlb.com/mariners/schedule",added:"2026-03-27"},
@@ -1067,6 +1135,76 @@ const EVENTS=[
 {title:"Mariners vs. Los Angeles Angels",date:"2026-09-25",time:"7:20 PM",venue:"T-Mobile Park",stage:"",desc:"MLB regular season.",category:"Sports",genre:"MLB",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-03-27"},
 {title:"Mariners vs. Los Angeles Angels",date:"2026-09-26",time:"1:10 PM",venue:"T-Mobile Park",stage:"",desc:"MLB regular season.",category:"Sports",genre:"MLB",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-03-27"},
 {title:"Mariners vs. Los Angeles Angels",date:"2026-09-27",time:"1:10 PM",venue:"T-Mobile Park",stage:"",desc:"MLB regular season — regular season finale.",category:"Sports",genre:"MLB",tags:["Season Finale"],url:"https://www.mlb.com/mariners/schedule",added:"2026-03-27"},
+{title:"Mariners vs. Boston Red Sox",date:"2027-03-25",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Boston Red Sox on Opening Day 2027, the fifth straight season opening at home. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Boston Red Sox",date:"2027-03-26",time:"6:40 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Boston Red Sox at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Boston Red Sox",date:"2027-03-27",time:"6:40 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Boston Red Sox at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Boston Red Sox",date:"2027-03-28",time:"1:10 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Boston Red Sox at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Texas Rangers",date:"2027-03-29",time:"6:40 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Texas Rangers at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Texas Rangers",date:"2027-03-30",time:"6:40 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Texas Rangers at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Texas Rangers",date:"2027-03-31",time:"1:10 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Texas Rangers at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Colorado Rockies",date:"2027-04-09",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Colorado Rockies at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Colorado Rockies",date:"2027-04-10",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Colorado Rockies at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Colorado Rockies",date:"2027-04-11",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Colorado Rockies at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Chicago White Sox",date:"2027-04-13",time:"6:40 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Chicago White Sox at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Chicago White Sox",date:"2027-04-14",time:"6:40 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Chicago White Sox at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Chicago White Sox",date:"2027-04-15",time:"1:10 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Chicago White Sox at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Houston Astros",date:"2027-04-16",time:"6:40 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Houston Astros at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Houston Astros",date:"2027-04-17",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Houston Astros at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Houston Astros",date:"2027-04-18",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Houston Astros at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Banana Ball: Party Animals vs. Loco Beach Coconuts",date:"2027-04-23",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Banana Ball returns to T-Mobile Park: the Party Animals take on the Loco Beach Coconuts. Tickets by lottery (closed Oct. 31).",category:"Sports",genre:"Baseball",tags:[],url:"https://bananaball.com/",added:"2026-12-09"},
+{title:"Banana Ball: Party Animals vs. Loco Beach Coconuts",date:"2027-04-24",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Banana Ball returns to T-Mobile Park: the Party Animals take on the Loco Beach Coconuts. Tickets by lottery (closed Oct. 31).",category:"Sports",genre:"Baseball",tags:[],url:"https://bananaball.com/",added:"2026-12-09"},
+{title:"Mariners vs. Minnesota Twins",date:"2027-04-30",time:"6:40 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Minnesota Twins at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Minnesota Twins",date:"2027-05-01",time:"6:40 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Minnesota Twins at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Minnesota Twins",date:"2027-05-02",time:"1:10 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Minnesota Twins at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Los Angeles Dodgers",date:"2027-05-03",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Los Angeles Dodgers at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Los Angeles Dodgers",date:"2027-05-04",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Los Angeles Dodgers at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Los Angeles Dodgers",date:"2027-05-05",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Los Angeles Dodgers at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Pittsburgh Pirates",date:"2027-05-14",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Pittsburgh Pirates at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Pittsburgh Pirates",date:"2027-05-15",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Pittsburgh Pirates at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Pittsburgh Pirates",date:"2027-05-16",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Pittsburgh Pirates at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Athletics",date:"2027-05-24",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Athletics at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Athletics",date:"2027-05-25",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Athletics at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Athletics",date:"2027-05-26",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Athletics at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Washington Nationals",date:"2027-06-04",time:"7:10 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Washington Nationals at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Washington Nationals",date:"2027-06-05",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Washington Nationals at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Washington Nationals",date:"2027-06-06",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Washington Nationals at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. St. Louis Cardinals",date:"2027-06-07",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the St. Louis Cardinals at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. St. Louis Cardinals",date:"2027-06-08",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the St. Louis Cardinals at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. St. Louis Cardinals",date:"2027-06-09",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the St. Louis Cardinals at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Los Angeles Angels",date:"2027-06-17",time:"6:40 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Los Angeles Angels at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Los Angeles Angels",date:"2027-06-18",time:"7:10 PM",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Los Angeles Angels at T-Mobile Park.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Los Angeles Angels",date:"2027-06-19",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Los Angeles Angels at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Los Angeles Angels",date:"2027-06-20",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Los Angeles Angels at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Miami Marlins",date:"2027-06-21",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Miami Marlins at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Miami Marlins",date:"2027-06-22",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Miami Marlins at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Miami Marlins",date:"2027-06-23",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Miami Marlins at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. San Diego Padres",date:"2027-07-06",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the San Diego Padres at T-Mobile Park in the Vedder Cup series. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. San Diego Padres",date:"2027-07-07",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the San Diego Padres at T-Mobile Park in the Vedder Cup series. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. San Diego Padres",date:"2027-07-08",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the San Diego Padres at T-Mobile Park in the Vedder Cup series. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. New York Yankees",date:"2027-07-23",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the New York Yankees at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. New York Yankees",date:"2027-07-24",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the New York Yankees at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. New York Yankees",date:"2027-07-25",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the New York Yankees at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Milwaukee Brewers",date:"2027-07-27",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Milwaukee Brewers at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Milwaukee Brewers",date:"2027-07-28",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Milwaukee Brewers at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Milwaukee Brewers",date:"2027-07-29",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Milwaukee Brewers at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Cleveland Guardians",date:"2027-08-09",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Cleveland Guardians at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Cleveland Guardians",date:"2027-08-10",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Cleveland Guardians at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Cleveland Guardians",date:"2027-08-11",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Cleveland Guardians at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Detroit Tigers",date:"2027-08-13",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Detroit Tigers at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Detroit Tigers",date:"2027-08-14",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Detroit Tigers at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Fall Out Boy: Twilight of the Punks Tour",date:"2027-08-24",time:"5:30 PM",venue:"T-Mobile Park",stage:"",desc:"Stadium tour with The Offspring, Good Charlotte and The Story So Far.",category:"Music",genre:"Rock",tags:[],url:"https://www.mlb.com/mariners/tickets/concerts",added:"2026-12-09"},
+{title:"Foo Fighters: Take Cover Tour",date:"2027-08-25",time:"5:30 PM",venue:"T-Mobile Park",stage:"",desc:"Foo Fighters return to T-Mobile Park, with Viagra Boys and Sprints.",category:"Music",genre:"Rock",tags:[],url:"https://www.mlb.com/mariners/tickets/concerts",added:"2026-12-09"},
+{title:"Mariners vs. Athletics",date:"2027-08-30",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Athletics at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Athletics",date:"2027-08-31",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Athletics at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Athletics",date:"2027-09-01",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Athletics at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Forrest Frank: Jesus Generation World Tour",date:"2027-09-08",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Christian pop artist Forrest Frank, with Phil Wickham and Andy Mineo.",category:"Music",genre:"Pop",tags:[],url:"https://www.mlb.com/mariners/tickets/concerts",added:"2026-12-09"},
+{title:"Mariners vs. Texas Rangers",date:"2027-09-13",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Texas Rangers at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Texas Rangers",date:"2027-09-14",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Texas Rangers at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Texas Rangers",date:"2027-09-15",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Texas Rangers at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Texas Rangers",date:"2027-09-16",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Texas Rangers at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Toronto Blue Jays",date:"2027-09-17",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Toronto Blue Jays at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Toronto Blue Jays",date:"2027-09-18",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Toronto Blue Jays at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
+{title:"Mariners vs. Toronto Blue Jays",date:"2027-09-19",time:"TBA",venue:"T-Mobile Park",stage:"",desc:"Seattle Mariners host the Toronto Blue Jays at T-Mobile Park. First-pitch time not yet confirmed.",category:"Sports",genre:"Baseball",tags:[],url:"https://www.mlb.com/mariners/schedule",added:"2026-12-09"},
 
 // -- LUMEN FIELD --
 {title:"Sounders FC vs. Colorado Rapids",date:"2026-02-22",time:"6:15 PM",venue:"Lumen Field",stage:"",desc:"MLS Regular Season Home Opener. Season record: W 2-0. Apple TV / FS1.",category:"Sports",genre:"MLS",tags:["MLS","Season Opener"],url:"https://www.soundersfc.com/schedule/matches",added:"2026-03-27"},
@@ -2880,6 +3018,9 @@ const EVENTS=[
 // ── HELPERS ────────────────────────────────────────────────
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+// "See website" placeholder entries are parked on 2026-12-31. Real New Year's Eve events
+// share that date, so a placeholder must also be marked See Website (tag or time).
+function isPlaceholder(e){return e.date==='2026-12-31'&&(e.time==='See Website'||e.tags.includes('See Website'));}
 function parseDate(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
 function formatMonth(s){const d=parseDate(s);return MONTHS[d.getMonth()]+' '+d.getFullYear();}
 function venueColor(v){return(VENUES[v]||{}).color||'#8891aa';}
@@ -2889,7 +3030,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 // ── CHECKED ITEMS ─────────────────────────────────────────
 let checkedKeys = new Set(JSON.parse(lsGet('sea_cal_checked') || '[]'));
 let excludedTitles = new Set(JSON.parse(lsGet('sea_cal_excluded') || '[]'));
-let viewAllMode = false;
+let checkView = 'all'; // 'all' | 'checked' | 'unchecked' | 'hidden' (View buttons)
 function eventKey(e){return e.title+'|'+e.date+'|'+e.time+'|'+e.venue;}
 function isChecked(e){return checkedKeys.has(eventKey(e));}
 function checkBtnSVG(ck){
@@ -2899,6 +3040,7 @@ function toggleChecked(key,btn){
   if(checkedKeys.has(key)){checkedKeys.delete(key);}
   else{checkedKeys.add(key);}
   lsSet('sea_cal_checked',JSON.stringify([...checkedKeys]));
+  if(checkView!=='all'){applyFilters();return;}
   const row=btn.closest('.event-row');
   if(row){
     const ck=checkedKeys.has(key);
@@ -2907,10 +3049,12 @@ function toggleChecked(key,btn){
     btn.title=ck?'Remove check':'Check this event';
     btn.innerHTML=checkBtnSVG(ck);
   }
-  const n=getFiltered().filter(e=>e.date!=='2026-12-31').length;
+  const n=getFiltered().filter(e=>!isPlaceholder(e)).length;
   document.getElementById('countBadge').textContent=`${n} event${n!==1?'s':''}`;
 }
 function uncheckAll(){
+  const n=checkedKeys.size;
+  if(!n||!confirm(`Remove the check from all ${n} checked event${n!==1?'s':''}? This can't be undone.`))return;
   checkedKeys.clear();
   lsSet('sea_cal_checked','[]');
   applyFilters();
@@ -2922,20 +3066,12 @@ function toggleExcluded(title,btn){
   if(excludedTitles.has(title)){excludedTitles.delete(title);}
   else{excludedTitles.add(title);}
   lsSet('sea_cal_excluded',JSON.stringify([...excludedTitles]));
-  updateViewAllBtn();
   applyFilters();
 }
-function setViewAll(){
-  viewAllMode=!viewAllMode;
-  updateViewAllBtn();
+function setCheckView(view){
+  checkView=view;
+  document.querySelectorAll('.view-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
   applyFilters();
-}
-function updateViewAllBtn(){
-  const btn=document.getElementById('viewAllBtn');
-  if(!btn)return;
-  const n=excludedTitles.size;
-  btn.classList.toggle('active',viewAllMode);
-  btn.textContent=viewAllMode?`Hide Excluded (${n})`:`View All Events${n?' ('+n+' hidden)':''}`;
 }
 
 // ── VENUE DISPLAY LABELS (overrides for dropdown text) ────
@@ -3013,10 +3149,12 @@ function getFiltered(){
   return EVENTS.filter(e=>{
     if(!showPortland&&PORTLAND_VENUES.has(e.venue))return false;
     if(!showVancouver&&VANCOUVER_VENUES.has(e.venue))return false;
-    if(!viewAllMode&&excludedTitles.has(e.title)&&c!=='__hidden__')return false;
+    if(excludedTitles.has(e.title)&&c!=='__hidden__'&&checkView!=='hidden')return false;
     if(v!=='all'&&e.venue!==v)return false;
-    if(c==='__checked__'){if(!isChecked(e))return false;}
-    else if(c==='__new__'){if(!isEventNew(e))return false;}
+    if(checkView==='checked'&&!isChecked(e))return false;
+    if(checkView==='unchecked'&&isChecked(e))return false;
+    if(checkView==='hidden'&&!isExcluded(e))return false;
+    if(c==='__new__'){if(!isEventNew(e))return false;}
     else if(c==='__hidden__'){if(!isExcluded(e))return false;}
     else if(c!=='all'&&e.category!==c)return false;
     if(fromStr&&e.date<fromStr)return false;
@@ -3041,7 +3179,7 @@ function clearSearch(){
   applyFilters();
   inp.focus();
 }
-function emptyState(){return'<div class="empty-state"><div class="icon">🎭</div><div>No events match your filters.</div></div>';}
+function emptyState(){return'<div class="empty-state"><div class="icon">🎭</div><div>'+(checkView==='hidden'?(excludedTitles.size?'No hidden items match your filters.':'You have no hidden items.'):'No events match your filters.')+'</div></div>';}
 
 function mailtoEvent(e){
   const subject=encodeURIComponent(`${e.title} — ${e.date}`);
@@ -3063,7 +3201,7 @@ function eventCard(e,showVenue=true){
   const ekey=eventKey(e);
   const genreTag=e.genre?`<span class="tag" style="opacity:.7">${e.genre}</span>`:'';
   const eidx=EVENTS.indexOf(e);
-  return`<div class="event-row${canceled?' canceled':''}${ck?' checked':''}${viewAllMode&&excl?' title-excluded':''}">
+  return`<div class="event-row${canceled?' canceled':''}${ck?' checked':''}">
     <a class="event-row-link" href="${e.url}" target="_blank" rel="noopener" style="display:contents">
     <div class="event-date-col">
       <div class="event-day">${d.getDate()}</div>
@@ -3113,7 +3251,7 @@ function toggleWeekSection(id){
 }
 function renderChrono(){
   const evs=getFiltered()
-    .filter(e=>e.date!=='2026-12-31'||e.venue==='Beach Theatre')
+    .filter(e=>!isPlaceholder(e)||e.venue==='Beach Theatre')
     .sort((a,b)=>a.date!==b.date?a.date.localeCompare(b.date):a.venue.localeCompare(b.venue));
   const el=document.getElementById('chronoList');
   if(!evs.length){el.innerHTML=emptyState();return;}
@@ -3193,8 +3331,8 @@ function renderChrono(){
   // collect all venues that appear only as placeholders in the current filter
   const allVenueKeys=vFilter==='all'?Object.keys(VENUES):[vFilter];
   allVenueKeys.forEach(vkey=>{
-    const hasReal=filtered.find(e=>e.venue===vkey&&e.date!=='2026-12-31');
-    const placeholder=filtered.find(e=>e.venue===vkey&&e.date==='2026-12-31');
+    const hasReal=filtered.find(e=>e.venue===vkey&&!isPlaceholder(e));
+    const placeholder=filtered.find(e=>e.venue===vkey&&isPlaceholder(e));
     if(!hasReal&&placeholder){
       const vurl=(VENUES[vkey]||{}).url||'#';
       html+=`<div class="beach-placeholder">🎭 <b>${vkey}</b> — ${placeholder.desc}<br><a href="${vurl}" target="_blank" rel="noopener">${vurl.replace(/^https?:\/\//,'')}</a></div>`;
@@ -3212,8 +3350,8 @@ function renderByVenue(){
   evs.forEach(e=>{if(!byV[e.venue])byV[e.venue]=[];byV[e.venue].push(e);});
   let html='';
   Object.entries(byV).forEach(([venue,evArr])=>{
-    const realEvs=evArr.filter(e=>e.date!=='2026-12-31');
-    const placeholder=evArr.find(e=>e.date==='2026-12-31');
+    const realEvs=evArr.filter(e=>!isPlaceholder(e));
+    const placeholder=evArr.find(e=>isPlaceholder(e));
     const vurl=(VENUES[venue]||{}).url||'#';
     html+=`<div class="venue-section">
       <div class="venue-header">
@@ -3247,7 +3385,7 @@ function renderByVenue(){
 
 // ── CALENDAR GRID VIEW ─────────────────────────────────────
 function renderCalendar(){
-  const evs=getFiltered().filter(e=>e.date!=='2026-12-31');
+  const evs=getFiltered().filter(e=>!isPlaceholder(e));
   const el=document.getElementById('calendarGrid');
   if(!evs.length){el.innerHTML=emptyState();return;}
   const byMonth={};
@@ -3421,7 +3559,7 @@ function applyFilters(){
     const clr=document.getElementById('searchClear');
     if(clr)clr.classList.toggle('visible',q.length>0);
   }
-  const n=getFiltered().filter(e=>e.date!=='2026-12-31').length;
+  const n=getFiltered().filter(e=>!isPlaceholder(e)).length;
   document.getElementById('countBadge').textContent=`${n} event${n!==1?'s':''}`;
   renderAll();
 }
@@ -3436,7 +3574,6 @@ renderPicker('from');
 renderPicker('to');
 updateDateBtns();
 buildVenueDropdown();
-updateViewAllBtn();
 applyFilters();
 </script>
 </body>
