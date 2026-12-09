@@ -144,9 +144,10 @@ main{padding:1.5rem 1.5rem 3rem;max-width:100%;margin:0 auto;overflow-x:hidden;}
 /* ── UNCHECK / VIEW ALL ─────────────────────────────────── */
 .uncheck-all-btn{background:none;border:1px solid var(--border);border-radius:6px;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:.3rem .65rem;cursor:pointer;transition:border-color .15s,color .15s;white-space:nowrap;}
 .uncheck-all-btn:hover{border-color:#e05050;color:#e05050;}
-.view-all-btn{background:none;border:1px solid var(--border);border-radius:6px;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:.3rem .65rem;cursor:pointer;transition:border-color .15s,color .15s,background .15s;white-space:nowrap;}
-.view-all-btn:hover{border-color:#e05c5c;color:#e05c5c;}
-.view-all-btn.active{border-color:#e05c5c;color:#e05c5c;background:rgba(224,92,92,.09);}
+.view-group{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;}
+.view-btn{background:none;border:1px solid var(--border);border-radius:6px;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:.3rem .65rem;cursor:pointer;transition:border-color .15s,color .15s,background .15s;white-space:nowrap;}
+.view-btn:hover{border-color:var(--gold);color:var(--gold);}
+.view-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.12);}
 </style>
 </head>
 <body>
@@ -174,7 +175,6 @@ main{padding:1.5rem 1.5rem 3rem;max-width:100%;margin:0 auto;overflow-x:hidden;}
     <span class="filter-label">Category</span>
     <select id="catFilter" onchange="applyFilters()">
       <option value="all">All Categories</option>
-      <option value="__checked__">⬥ Checked Items</option>
       <option value="__new__">✦ New Events</option>
       <option value="__hidden__">⊘ Hidden Items</option>
       <option value="Music">Music</option>
@@ -222,8 +222,15 @@ main{padding:1.5rem 1.5rem 3rem;max-width:100%;margin:0 auto;overflow-x:hidden;}
     </div>
     <span class="count-badge" id="countBadge">loading...</span>
     <span class="dp-sep">·</span>
-    <button class="view-all-btn" id="viewAllBtn" onclick="setViewAll()">View All Events</button>
+    <div class="view-group">
+    <button class="view-btn active" data-view="all" onclick="setCheckView('all')" title="Show checked and unchecked events">View All Events</button>
+    <button class="view-btn" data-view="checked" onclick="setCheckView('checked')" title="Show only the events you have checked">View Checked Events</button>
+    <button class="view-btn" data-view="unchecked" onclick="setCheckView('unchecked')" title="Show only the events you have not checked">View Unchecked Events</button>
+    <div class="city-divider"></div>
     <button class="uncheck-all-btn" onclick="uncheckAll()" title="Clear all checked events">Uncheck All</button>
+    <div class="city-divider"></div>
+    <button class="view-btn" data-view="hidden" onclick="setCheckView('hidden')" title="Show only the events you have hidden. Click an event's ⊘ icon to bring it back.">View Hidden Items</button>
+    </div>
   </div>
 </div>
 <main>
@@ -2213,6 +2220,9 @@ const EVENTS=[
 // ── HELPERS ────────────────────────────────────────────────
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+// "See website" placeholder entries are parked on 2026-12-31. Real New Year's Eve events
+// share that date, so a placeholder must also be marked See Website (tag or time).
+function isPlaceholder(e){return e.date==='2026-12-31'&&(e.time==='See Website'||e.tags.includes('See Website'));}
 function parseDate(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
 function formatMonth(s){const d=parseDate(s);return MONTHS[d.getMonth()]+' '+d.getFullYear();}
 function venueColor(v){return(VENUES[v]||{}).color||'#8891aa';}
@@ -2222,7 +2232,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 // ── CHECKED ITEMS ─────────────────────────────────────────
 let checkedKeys = new Set(JSON.parse(lsGet('la_cal_checked') || '[]'));
 let excludedTitles = new Set(JSON.parse(lsGet('la_cal_excluded') || '[]'));
-let viewAllMode = false;
+let checkView = 'all'; // 'all' | 'checked' | 'unchecked' | 'hidden' (View buttons)
 function eventKey(e){return e.title+'|'+e.date+'|'+e.time+'|'+e.venue;}
 function isChecked(e){return checkedKeys.has(eventKey(e));}
 function checkBtnSVG(ck){
@@ -2232,6 +2242,7 @@ function toggleChecked(key,btn){
   if(checkedKeys.has(key)){checkedKeys.delete(key);}
   else{checkedKeys.add(key);}
   lsSet('la_cal_checked',JSON.stringify([...checkedKeys]));
+  if(checkView!=='all'){applyFilters();return;}
   const row=btn.closest('.event-row');
   if(row){
     const ck=checkedKeys.has(key);
@@ -2240,10 +2251,12 @@ function toggleChecked(key,btn){
     btn.title=ck?'Remove check':'Check this event';
     btn.innerHTML=checkBtnSVG(ck);
   }
-  const n=getFiltered().filter(e=>e.date!=='2026-12-31').length;
+  const n=getFiltered().filter(e=>!isPlaceholder(e)).length;
   document.getElementById('countBadge').textContent=`${n} event${n!==1?'s':''}`;
 }
 function uncheckAll(){
+  const n=checkedKeys.size;
+  if(!n||!confirm(`Remove the check from all ${n} checked event${n!==1?'s':''}? This can't be undone.`))return;
   checkedKeys.clear();
   lsSet('la_cal_checked','[]');
   applyFilters();
@@ -2255,20 +2268,12 @@ function toggleExcluded(title,btn){
   if(excludedTitles.has(title)){excludedTitles.delete(title);}
   else{excludedTitles.add(title);}
   lsSet('la_cal_excluded',JSON.stringify([...excludedTitles]));
-  updateViewAllBtn();
   applyFilters();
 }
-function setViewAll(){
-  viewAllMode=!viewAllMode;
-  updateViewAllBtn();
+function setCheckView(view){
+  checkView=view;
+  document.querySelectorAll('.view-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
   applyFilters();
-}
-function updateViewAllBtn(){
-  const btn=document.getElementById('viewAllBtn');
-  if(!btn)return;
-  const n=excludedTitles.size;
-  btn.classList.toggle('active',viewAllMode);
-  btn.textContent=viewAllMode?`Hide Excluded (${n})`:`View All Events${n?' ('+n+' hidden)':''}`;
 }
 
 // ── VENUE DISPLAY LABELS (overrides for dropdown text) ────
@@ -2301,10 +2306,12 @@ function getFiltered(){
   const toStr=dpDateStr(dpState.to.selected);
   const q=(document.getElementById('searchInput').value||'').trim().toLowerCase();
   return EVENTS.filter(e=>{
-    if(!viewAllMode&&excludedTitles.has(e.title)&&c!=='__hidden__')return false;
+    if(excludedTitles.has(e.title)&&c!=='__hidden__'&&checkView!=='hidden')return false;
     if(v!=='all'&&e.venue!==v)return false;
-    if(c==='__checked__'){if(!isChecked(e))return false;}
-    else if(c==='__new__'){if(!isEventNew(e))return false;}
+    if(checkView==='checked'&&!isChecked(e))return false;
+    if(checkView==='unchecked'&&isChecked(e))return false;
+    if(checkView==='hidden'&&!isExcluded(e))return false;
+    if(c==='__new__'){if(!isEventNew(e))return false;}
     else if(c==='__hidden__'){if(!isExcluded(e))return false;}
     else if(c!=='all'&&e.category!==c)return false;
     if(fromStr&&e.date<fromStr)return false;
@@ -2329,7 +2336,7 @@ function clearSearch(){
   applyFilters();
   inp.focus();
 }
-function emptyState(){return'<div class="empty-state"><div class="icon">🎭</div><div>No events match your filters.</div></div>';}
+function emptyState(){return'<div class="empty-state"><div class="icon">🎭</div><div>'+(checkView==='hidden'?(excludedTitles.size?'No hidden items match your filters.':'You have no hidden items.'):'No events match your filters.')+'</div></div>';}
 
 function mailtoEvent(e){
   const subject=encodeURIComponent(`${e.title} — ${e.date}`);
@@ -2351,7 +2358,7 @@ function eventCard(e,showVenue=true){
   const ekey=eventKey(e);
   const genreTag=e.genre?`<span class="tag" style="opacity:.7">${e.genre}</span>`:'';
   const eidx=EVENTS.indexOf(e);
-  return`<div class="event-row${canceled?' canceled':''}${ck?' checked':''}${viewAllMode&&excl?' title-excluded':''}">
+  return`<div class="event-row${canceled?' canceled':''}${ck?' checked':''}">
     <a class="event-row-link" href="${e.url}" target="_blank" rel="noopener" style="display:contents">
     <div class="event-date-col">
       <div class="event-day">${d.getDate()}</div>
@@ -2401,7 +2408,7 @@ function toggleWeekSection(id){
 }
 function renderChrono(){
   const evs=getFiltered()
-    .filter(e=>e.date!=='2026-12-31')
+    .filter(e=>!isPlaceholder(e))
     .sort((a,b)=>a.date!==b.date?a.date.localeCompare(b.date):a.venue.localeCompare(b.venue));
   const el=document.getElementById('chronoList');
   if(!evs.length){el.innerHTML=emptyState();return;}
@@ -2478,8 +2485,8 @@ function renderChrono(){
   const filtered=getFiltered();
   const allVenueKeys=vFilter==='all'?Object.keys(VENUES):[vFilter];
   allVenueKeys.forEach(vkey=>{
-    const hasReal=filtered.find(e=>e.venue===vkey&&e.date!=='2026-12-31');
-    const placeholder=filtered.find(e=>e.venue===vkey&&e.date==='2026-12-31');
+    const hasReal=filtered.find(e=>e.venue===vkey&&!isPlaceholder(e));
+    const placeholder=filtered.find(e=>e.venue===vkey&&isPlaceholder(e));
     if(!hasReal&&placeholder){
       const vurl=(VENUES[vkey]||{}).url||'#';
       html+=`<div class="beach-placeholder">🎭 <b>${vkey}</b> — ${placeholder.desc}<br><a href="${vurl}" target="_blank" rel="noopener">${vurl.replace(/^https?:\/\//,'')}</a></div>`;
@@ -2497,8 +2504,8 @@ function renderByVenue(){
   evs.forEach(e=>{if(!byV[e.venue])byV[e.venue]=[];byV[e.venue].push(e);});
   let html='';
   Object.entries(byV).forEach(([venue,evArr])=>{
-    const realEvs=evArr.filter(e=>e.date!=='2026-12-31');
-    const placeholder=evArr.find(e=>e.date==='2026-12-31');
+    const realEvs=evArr.filter(e=>!isPlaceholder(e));
+    const placeholder=evArr.find(e=>isPlaceholder(e));
     const vurl=(VENUES[venue]||{}).url||'#';
     html+=`<div class="venue-section">
       <div class="venue-header">
@@ -2530,7 +2537,7 @@ function renderByVenue(){
 
 // ── CALENDAR GRID VIEW ─────────────────────────────────────
 function renderCalendar(){
-  const evs=getFiltered().filter(e=>e.date!=='2026-12-31');
+  const evs=getFiltered().filter(e=>!isPlaceholder(e));
   const el=document.getElementById('calendarGrid');
   if(!evs.length){el.innerHTML=emptyState();return;}
   const byMonth={};
@@ -2700,7 +2707,7 @@ function applyFilters(){
     const clr=document.getElementById('searchClear');
     if(clr)clr.classList.toggle('visible',q.length>0);
   }
-  const n=getFiltered().filter(e=>e.date!=='2026-12-31').length;
+  const n=getFiltered().filter(e=>!isPlaceholder(e)).length;
   document.getElementById('countBadge').textContent=`${n} event${n!==1?'s':''}`;
   renderAll();
 }
@@ -2715,7 +2722,6 @@ renderPicker('from');
 renderPicker('to');
 updateDateBtns();
 buildVenueDropdown();
-updateViewAllBtn();
 applyFilters();
 </script>
 </body>
