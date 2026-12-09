@@ -152,9 +152,10 @@ main{padding:1.5rem 1.5rem 3rem;max-width:100%;margin:0 auto;overflow-x:hidden;}
 .city-divider{width:1px;height:14px;background:var(--border);}
 .uncheck-all-btn{background:none;border:1px solid var(--border);border-radius:6px;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:.3rem .65rem;cursor:pointer;transition:border-color .15s,color .15s;white-space:nowrap;}
 .uncheck-all-btn:hover{border-color:#e05050;color:#e05050;}
-.view-all-btn{background:none;border:1px solid var(--border);border-radius:6px;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:.3rem .65rem;cursor:pointer;transition:border-color .15s,color .15s,background .15s;white-space:nowrap;}
-.view-all-btn:hover{border-color:#e05c5c;color:#e05c5c;}
-.view-all-btn.active{border-color:#e05c5c;color:#e05c5c;background:rgba(224,92,92,.09);}
+.view-group{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;}
+.view-btn{background:none;border:1px solid var(--border);border-radius:6px;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:.3rem .65rem;cursor:pointer;transition:border-color .15s,color .15s,background .15s;white-space:nowrap;}
+.view-btn:hover{border-color:var(--gold);color:var(--gold);}
+.view-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.12);}
 </style>
 </head>
 <body>
@@ -182,7 +183,6 @@ main{padding:1.5rem 1.5rem 3rem;max-width:100%;margin:0 auto;overflow-x:hidden;}
     <span class="filter-label">Category</span>
     <select id="catFilter" onchange="applyFilters()">
       <option value="all">All Categories</option>
-      <option value="__checked__">⬥ Checked Items</option>
       <option value="__new__">✦ New Events</option>
       <option value="__hidden__">⊘ Hidden Items</option>
       <option value="Music">Music</option>
@@ -245,8 +245,13 @@ main{padding:1.5rem 1.5rem 3rem;max-width:100%;margin:0 auto;overflow-x:hidden;}
       </label>
     </div>
     <div class="city-divider"></div>
-    <button class="view-all-btn" id="viewAllBtn" onclick="setViewAll()">View All Events</button>
+    <div class="view-group">
+    <button class="view-btn active" data-view="all" onclick="setCheckView('all')" title="Show checked and unchecked events">View All Events</button>
+    <button class="view-btn" data-view="checked" onclick="setCheckView('checked')" title="Show only the events you have checked">View Checked Events</button>
+    <button class="view-btn" data-view="unchecked" onclick="setCheckView('unchecked')" title="Show only the events you have not checked">View Unchecked Events</button>
+    <div class="city-divider"></div>
     <button class="uncheck-all-btn" onclick="uncheckAll()" title="Clear all checked events">Uncheck All</button>
+    </div>
   </div>
 </div>
 <main>
@@ -3040,7 +3045,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 // ── CHECKED ITEMS ─────────────────────────────────────────
 let checkedKeys = new Set(JSON.parse(lsGet('cal_checked') || '[]'));
 let excludedTitles = new Set(JSON.parse(lsGet('cal_excluded') || '[]'));
-let viewAllMode = false;
+let checkView = 'all'; // 'all' | 'checked' | 'unchecked' (View buttons)
 function eventKey(e){return e.title+'|'+e.date+'|'+e.time+'|'+e.venue;}
 function isChecked(e){return checkedKeys.has(eventKey(e));}
 function checkBtnSVG(ck){
@@ -3050,6 +3055,7 @@ function toggleChecked(key,btn){
   if(checkedKeys.has(key)){checkedKeys.delete(key);}
   else{checkedKeys.add(key);}
   lsSet('cal_checked',JSON.stringify([...checkedKeys]));
+  if(checkView!=='all'){applyFilters();return;}
   const row=btn.closest('.event-row');
   if(row){
     const ck=checkedKeys.has(key);
@@ -3062,6 +3068,8 @@ function toggleChecked(key,btn){
   document.getElementById('countBadge').textContent=`${n} event${n!==1?'s':''}`;
 }
 function uncheckAll(){
+  const n=checkedKeys.size;
+  if(!n||!confirm(`Remove the check from all ${n} checked event${n!==1?'s':''}? This can't be undone.`))return;
   checkedKeys.clear();
   lsSet('cal_checked','[]');
   applyFilters();
@@ -3073,20 +3081,12 @@ function toggleExcluded(title,btn){
   if(excludedTitles.has(title)){excludedTitles.delete(title);}
   else{excludedTitles.add(title);}
   lsSet('cal_excluded',JSON.stringify([...excludedTitles]));
-  updateViewAllBtn();
   applyFilters();
 }
-function setViewAll(){
-  viewAllMode=!viewAllMode;
-  updateViewAllBtn();
+function setCheckView(view){
+  checkView=view;
+  document.querySelectorAll('.view-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
   applyFilters();
-}
-function updateViewAllBtn(){
-  const btn=document.getElementById('viewAllBtn');
-  if(!btn)return;
-  const n=excludedTitles.size;
-  btn.classList.toggle('active',viewAllMode);
-  btn.textContent=viewAllMode?`Hide Excluded (${n})`:`View All Events${n?' ('+n+' hidden)':''}`;
 }
 
 // ── VENUE DISPLAY LABELS (overrides for dropdown text) ────
@@ -3185,10 +3185,11 @@ function getFiltered(){
     if(!showMiami&&MIAMI_VENUES.has(e.venue))return false;
     if(!showOrlando&&ORLANDO_VENUES.has(e.venue))return false;
     if(!showStPete&&isStPeteVenue(e.venue))return false;
-    if(!viewAllMode&&excludedTitles.has(e.title)&&c!=='__hidden__')return false;
+    if(excludedTitles.has(e.title)&&c!=='__hidden__')return false;
     if(v!=='all'&&e.venue!==v)return false;
-    if(c==='__checked__'){if(!isChecked(e))return false;}
-    else if(c==='__new__'){if(!isEventNew(e))return false;}
+    if(checkView==='checked'&&!isChecked(e))return false;
+    if(checkView==='unchecked'&&isChecked(e))return false;
+    if(c==='__new__'){if(!isEventNew(e))return false;}
     else if(c==='__hidden__'){if(!isExcluded(e))return false;}
     else if(c!=='all'&&e.category!==c)return false;
     if(fromStr&&e.date<fromStr)return false;
@@ -3235,7 +3236,7 @@ function eventCard(e,showVenue=true){
   const ekey=eventKey(e);
   const genreTag=e.genre?`<span class="tag" style="opacity:.7">${e.genre}</span>`:'';
   const eidx=EVENTS.indexOf(e);
-  return`<div class="event-row${canceled?' canceled':''}${ck?' checked':''}${viewAllMode&&excl?' title-excluded':''}">
+  return`<div class="event-row${canceled?' canceled':''}${ck?' checked':''}">
     <a class="event-row-link" href="${e.url}" target="_blank" rel="noopener" style="display:contents">
     <div class="event-date-col">
       <div class="event-day">${d.getDate()}</div>
@@ -3608,7 +3609,6 @@ renderPicker('from');
 renderPicker('to');
 updateDateBtns();
 buildVenueDropdown();
-updateViewAllBtn();
 applyFilters();
 </script>
 </body>
