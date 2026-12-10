@@ -2271,7 +2271,7 @@ function emptyState(){return'<div class="empty-state"><div class="icon">🎭</di
 
 function mailtoEvent(e){
   const subject=encodeURIComponent(`${e.title} — ${e.date}`);
-  const body=encodeURIComponent(`${e.title}\n${e.date} at ${e.time}\n${e.venue}, Fort Collins, CO\n\n${e.desc}\n\n${e.url}`);
+  const body=encodeURIComponent(`${e.title}\n${e.date} at ${e.time}\n${e.venue}, ${BOULDER_VENUES.has(e.venue)?'Boulder':DENVER_VENUES.has(e.venue)?'Denver area':'Fort Collins area'}, CO\n\n${e.desc}\n\n${e.url}`);
   window.location.href=`mailto:?subject=${subject}&body=${body}`;
 }
 
