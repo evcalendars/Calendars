@@ -142,12 +142,12 @@ main{padding:1.5rem 1.5rem 3rem;max-width:100%;margin:0 auto;overflow-x:hidden;}
 .search-highlight{background:rgba(201,168,76,.3);border-radius:2px;padding:0 1px;color:var(--text);}
 @media(max-width:700px){.search-input{width:140px;}.search-input:focus{width:180px;}}
 /* ── CITY TOGGLES ────────────────────────────────────────── */
-.city-toggles{display:flex;align-items:center;gap:.6rem;margin-left:.25rem;}
+.city-toggles{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-left:.25rem;}
 .city-toggle{display:flex;align-items:center;gap:.35rem;cursor:pointer;user-select:none;}
 .city-toggle input[type=checkbox]{appearance:none;width:14px;height:14px;border:1px solid var(--border);border-radius:3px;background:var(--bg);cursor:pointer;flex-shrink:0;position:relative;transition:background .15s,border-color .15s;}
 .city-toggle input[type=checkbox]:checked{background:var(--gold);border-color:var(--gold);}
 .city-toggle input[type=checkbox]:checked::after{content:'';position:absolute;left:3px;top:1px;width:5px;height:8px;border:2px solid #0c0f1a;border-top:none;border-left:none;transform:rotate(45deg);}
-.city-toggle span{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);transition:color .15s;}
+.city-toggle span{white-space:nowrap;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);transition:color .15s;}
 .city-toggle input[type=checkbox]:checked + span{color:var(--text);}
 .city-divider{width:1px;height:14px;background:var(--border);}
 .uncheck-all-btn{background:none;border:1px solid var(--border);border-radius:6px;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:.3rem .65rem;cursor:pointer;transition:border-color .15s,color .15s;white-space:nowrap;}
@@ -231,9 +231,17 @@ main{padding:1.5rem 1.5rem 3rem;max-width:100%;margin:0 auto;overflow-x:hidden;}
     <span class="count-badge" id="countBadge">loading...</span>
     <div class="city-divider"></div>
     <div class="city-toggles">
-      <label class="city-toggle" title="St. Petersburg, Clearwater and Tampa">
+      <label class="city-toggle">
         <input type="checkbox" id="toggleStPete" checked onchange="applyCityFilters()">
         <span>St. Pete</span>
+      </label>
+      <label class="city-toggle">
+        <input type="checkbox" id="toggleTampa" checked onchange="applyCityFilters()">
+        <span>Tampa</span>
+      </label>
+      <label class="city-toggle">
+        <input type="checkbox" id="toggleClearwater" checked onchange="applyCityFilters()">
+        <span>Clearwater</span>
       </label>
       <label class="city-toggle">
         <input type="checkbox" id="toggleMiami" checked onchange="applyCityFilters()">
@@ -3176,23 +3184,25 @@ function buildVenueDropdown(){
 // ── CITY VENUE SETS ───────────────────────────────────────
 const MIAMI_VENUES=new Set(["Adrienne Arsht Center","Kaseya Center","Hard Rock Stadium"]);
 const ORLANDO_VENUES=new Set(["Dr. Phillips Center", "Kia Center", "Orlando Shakes", "Orlando Family Stage", "Garden Theatre on Plant", "Annie Russell Theatre", "Enzian Theater", "Addition Financial Arena", "Hard Rock Live Orlando", "House of Blues Orlando", "The Plaza Live", "The Beacham", "Orlando Amphitheater", "Orlando Museum of Art", "Morse Museum", "Rollins Museum of Art", "Mennello Museum", "Orange County Regional History Center", "Orlando Science Center", "Leu Gardens", "Camping World Stadium", "Inter&Co Stadium", "Lake Eola Park", "Winter Park Playhouse", "Bach Festival Society", "Polasek Museum", "Winter Park Central Park"]);
-function isStPeteVenue(v){return !MIAMI_VENUES.has(v)&&!ORLANDO_VENUES.has(v);}
+const TAMPA_VENUES=new Set(["Straz Center","Benchmark International Arena","Raymond James Stadium","Tampa Bay History Center","Tampa Museum of Art"]);
+const CLEARWATER_VENUES=new Set(["Ruth Eckerd Hall","BayCare Sound","Bilheimer Capitol Theatre","Clearwater Marine Aquarium"]);
+// Any venue not in a set above counts as St. Pete. Each name is also the
+// second half of its checkbox id (toggleStPete, toggleTampa, ...).
+function venueCity(v){
+  return MIAMI_VENUES.has(v)?'Miami':ORLANDO_VENUES.has(v)?'Orlando':TAMPA_VENUES.has(v)?'Tampa':CLEARWATER_VENUES.has(v)?'Clearwater':'StPete';
+}
+function shownCities(){
+  return new Set(['StPete','Tampa','Clearwater','Miami','Orlando'].filter(c=>document.getElementById('toggle'+c)?.checked??true));
+}
 
 function buildVenueDropdown(){
-  const showMiami=document.getElementById('toggleMiami')?.checked??true;
-  const showOrlando=document.getElementById('toggleOrlando')?.checked??true;
-  const showStPete=document.getElementById('toggleStPete')?.checked??true;
+  const shown=shownCities();
   const sel=document.getElementById('venueFilter');
   const prev=sel.value;
   while(sel.options.length>1) sel.remove(1);
   Object.keys(VENUES)
     .sort((a,b)=>venueLabel(a).localeCompare(venueLabel(b)))
-    .filter(key=>{
-      if(!showMiami&&MIAMI_VENUES.has(key)) return false;
-      if(!showOrlando&&ORLANDO_VENUES.has(key)) return false;
-      if(!showStPete&&isStPeteVenue(key)) return false;
-      return true;
-    })
+    .filter(key=>shown.has(venueCity(key)))
     .forEach(key=>{
       const opt=document.createElement('option');
       opt.value=key;
@@ -3219,13 +3229,9 @@ function getFiltered(){
   const fromStr=dpDateStr(dpState.from.selected);
   const toStr=dpDateStr(dpState.to.selected);
   const q=(document.getElementById('searchInput').value||'').trim().toLowerCase();
-  const showMiami=document.getElementById('toggleMiami').checked;
-  const showOrlando=document.getElementById('toggleOrlando').checked;
-  const showStPete=document.getElementById('toggleStPete').checked;
+  const shown=shownCities();
   return EVENTS.filter(e=>{
-    if(!showMiami&&MIAMI_VENUES.has(e.venue))return false;
-    if(!showOrlando&&ORLANDO_VENUES.has(e.venue))return false;
-    if(!showStPete&&isStPeteVenue(e.venue))return false;
+    if(!shown.has(venueCity(e.venue)))return false;
     if(excludedTitles.has(e.title)&&c!=='__hidden__'&&checkView!=='hidden')return false;
     if(v!=='all'&&e.venue!==v)return false;
     if(checkView==='checked'&&!isChecked(e))return false;
@@ -3260,7 +3266,7 @@ function emptyState(){return'<div class="empty-state"><div class="icon">🎭</di
 
 function mailtoEvent(e){
   const subject=encodeURIComponent(`${e.title} — ${e.date}`);
-  const body=encodeURIComponent(`${e.title}\n${e.date} at ${e.time}\n${e.venue}, ${MIAMI_VENUES.has(e.venue)?'Miami area':ORLANDO_VENUES.has(e.venue)?'Orlando area':'Tampa Bay area'}, FL\n\n${e.desc}\n\n${e.url}`);
+  const body=encodeURIComponent(`${e.title}\n${e.date} at ${e.time}\n${e.venue}, ${{StPete:'St. Petersburg area',Tampa:'Tampa',Clearwater:'Clearwater',Miami:'Miami area',Orlando:'Orlando area'}[venueCity(e.venue)]}, FL\n\n${e.desc}\n\n${e.url}`);
   window.location.href=`mailto:?subject=${subject}&body=${body}`;
 }
 
