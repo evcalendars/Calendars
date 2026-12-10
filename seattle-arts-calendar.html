@@ -3183,7 +3183,7 @@ function emptyState(){return'<div class="empty-state"><div class="icon">🎭</di
 
 function mailtoEvent(e){
   const subject=encodeURIComponent(`${e.title} — ${e.date}`);
-  const body=encodeURIComponent(`${e.title}\n${e.date} at ${e.time}\n${e.venue}, St. Petersburg, FL\n\n${e.desc}\n\n${e.url}`);
+  const body=encodeURIComponent(`${e.title}\n${e.date} at ${e.time}\n${e.venue}, ${PORTLAND_VENUES.has(e.venue)?'Portland, OR':VANCOUVER_VENUES.has(e.venue)?'Vancouver, BC':'Seattle area, WA'}\n\n${e.desc}\n\n${e.url}`);
   window.location.href=`mailto:?subject=${subject}&body=${body}`;
 }
 
