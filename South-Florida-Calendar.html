@@ -3191,8 +3191,21 @@ const CLEARWATER_VENUES=new Set(["Ruth Eckerd Hall","BayCare Sound","Bilheimer C
 function venueCity(v){
   return MIAMI_VENUES.has(v)?'Miami':ORLANDO_VENUES.has(v)?'Orlando':TAMPA_VENUES.has(v)?'Tampa':CLEARWATER_VENUES.has(v)?'Clearwater':'StPete';
 }
+const CITY_KEYS=['StPete','Tampa','Clearwater','Miami','Orlando'];
+// Remembers the unchecked cities in this browser. Saving the unchecked ones
+// means a city added later starts checked. If all were unchecked, the next
+// visit starts with all checked, so the page never opens empty.
+function saveCities(){
+  lsSet('cal_cities_off',JSON.stringify(CITY_KEYS.filter(c=>!document.getElementById('toggle'+c).checked)));
+}
+function restoreCities(){
+  let off=[];
+  try{off=JSON.parse(lsGet('cal_cities_off')||'[]');}catch(e){}
+  if(!Array.isArray(off)||CITY_KEYS.every(c=>off.includes(c)))off=[];
+  CITY_KEYS.forEach(c=>{document.getElementById('toggle'+c).checked=!off.includes(c);});
+}
 function shownCities(){
-  return new Set(['StPete','Tampa','Clearwater','Miami','Orlando'].filter(c=>document.getElementById('toggle'+c)?.checked??true));
+  return new Set(CITY_KEYS.filter(c=>document.getElementById('toggle'+c)?.checked??true));
 }
 
 function buildVenueDropdown(){
@@ -3214,6 +3227,7 @@ function buildVenueDropdown(){
 }
 
 function applyCityFilters(){
+  saveCities();
   buildVenueDropdown();
   applyFilters();
 }
@@ -3656,6 +3670,7 @@ dpState.from.selected={y:_now.getFullYear(),m:_now.getMonth(),d:_now.getDate()};
 renderPicker('from');
 renderPicker('to');
 updateDateBtns();
+restoreCities();
 buildVenueDropdown();
 applyFilters();
 </script>
