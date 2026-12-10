@@ -2216,7 +2216,20 @@ function buildVenueDropdown(){
   sel.value=(prev&&sel.querySelector(`option[value="${prev}"]`))?prev:'all';
 }
 
+const CITY_KEYS=['Boulder', 'Denver'];
+// Remembers the unchecked cities in this browser. Saving the unchecked ones
+// means a city added later starts checked.
+function saveCities(){
+  lsSet('fc_cal_cities_off',JSON.stringify(CITY_KEYS.filter(c=>!document.getElementById('toggle'+c).checked)));
+}
+function restoreCities(){
+  let off=[];
+  try{off=JSON.parse(lsGet('fc_cal_cities_off')||'[]');}catch(e){}
+  if(!Array.isArray(off))off=[];
+  CITY_KEYS.forEach(c=>{document.getElementById('toggle'+c).checked=!off.includes(c);});
+}
 function applyCityFilters(){
+  saveCities();
   buildVenueDropdown();
   applyFilters();
 }
@@ -2661,6 +2674,7 @@ dpState.from.selected={y:_now.getFullYear(),m:_now.getMonth(),d:_now.getDate()};
 renderPicker('from');
 renderPicker('to');
 updateDateBtns();
+restoreCities();
 buildVenueDropdown();
 applyFilters();
 </script>
